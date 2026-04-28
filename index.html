@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angel Investing 101: Stakeholder Brief</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: Warm Professional (Slate-50 background, Slate-900 primary text, Amber-600 accents, Teal-700 secondary highlights) -->
+    <!-- Application Structure Plan: The SPA is structured as an interactive 'Executive Dashboard'. This dashboard approach was chosen because stakeholders (partners/sponsors) need to quickly grasp the value proposition, target audience, and curriculum depth without reading a static document. The flow moves from the 'Hook' (Market Context) to the 'Core Concepts' (Interactive J-Curve Chart & Terminology), then into the practical 'Journey' (Interactive Agenda), and finally 'Who & How' (Audience and Action). This non-linear, explorable structure allows sponsors to extract exactly what they need to pitch the workshop to their specific networks. -->
+    <!-- Visualization & Content Choices: 
+         1. Market Context -> Goal: Highlight opportunity -> Presentation: Dynamic Stat Cards (HTML/CSS) -> Interaction: Hover lift -> Justification: Immediate numerical impact without complex charts.
+         2. Portfolio Discipline / J-Curve -> Goal: Explain VC reality -> Presentation: Chart.js Line Chart -> Interaction: Tooltips & animated rendering -> Justification: Visualizing the 'Valley of Death' is crucial for the 'Power Law' concept. Chart.js provides a clean, responsive canvas without SVG.
+         3. Curriculum Agenda -> Goal: Show comprehensive coverage -> Presentation: Interactive Timeline -> Interaction: Click nodes to view module details -> Justification: Prevents text overload; allows users to explore the 2.5-hour flow at their own pace.
+         4. The Big Three Deal Terms -> Goal: Demonstrate technical depth -> Presentation: Flip/Reveal Cards -> Interaction: Click to reveal definitions -> Justification: Gamifies technical jargon, making it approachable. 
+         Library/Method: Tailwind CSS, Vanilla JS, Chart.js. NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        .interactive-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .interactive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: #d97706;
+        }
+
+        .timeline-node {
+            transition: all 0.2s ease;
+        }
+
+        .timeline-node.active {
+            background-color: #d97706;
+            color: white;
+            border-color: #d97706;
+            transform: scale(1.1);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <nav class="sticky top-0 z-50 bg-slate-900 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="font-bold text-xl tracking-tight">Uhud Angels <span class="text-amber-500">×</span> Multiples
+            </div>
+            <div class="hidden md:flex space-x-6 text-sm font-semibold">
+                <button onclick="scrollToSection('context')" class="hover:text-amber-400 transition">Market
+                    Context</button>
+                <button onclick="scrollToSection('concepts')" class="hover:text-amber-400 transition">Core
+                    Concepts</button>
+                <button onclick="scrollToSection('curriculum')" class="hover:text-amber-400 transition">The
+                    Journey</button>
+                <button onclick="scrollToSection('audience')" class="hover:text-amber-400 transition">Audience</button>
+            </div>
+            <button onclick="scrollToSection('action')"
+                class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-md text-sm font-bold transition shadow-lg">Partner
+                Next Steps</button>
+        </div>
+    </nav>
+
+    <header class="bg-slate-900 text-white py-20 px-4 border-b-8 border-amber-500">
+        <div class="max-w-4xl mx-auto text-center">
+            <div
+                class="inline-block bg-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-bold tracking-wider mb-6 uppercase">
+                Stakeholder Executive Brief</div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">Angel Investing 101<br><span
+                    class="text-slate-400 text-3xl md:text-4xl font-light">The Journey, in One Session.</span></h1>
+            <p class="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">A high-impact, awareness-first workshop designed
+                to cultivate the next generation of early-stage investors in the KSA and MENA region.</p>
+
+            <div class="flex flex-wrap justify-center gap-4 text-sm md:text-base">
+                <div class="bg-slate-800 px-4 py-3 rounded-lg flex items-center border border-slate-700"><span
+                        class="text-amber-500 mr-2 text-xl">📅</span> Sat, 9 May 2026</div>
+                <div class="bg-slate-800 px-4 py-3 rounded-lg flex items-center border border-slate-700"><span
+                        class="text-amber-500 mr-2 text-xl">⏱️</span> 2.5 Hours</div>
+                <div class="bg-slate-800 px-4 py-3 rounded-lg flex items-center border border-slate-700"><span
+                        class="text-amber-500 mr-2 text-xl">🌐</span> Online </div>
+                <div class="bg-slate-800 px-4 py-3 rounded-lg flex items-center border border-slate-700"><span
+                        class="text-amber-500 mr-2 text-xl">🗣️</span> Bilingual (AR/EN)</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-12 space-y-24">
+
+        <section id="context" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4 border-l-4 border-amber-500 pl-4">The MENA Inflection:
+                    Why Now?</h2>
+                <p class="text-lg text-slate-600 max-w-3xl">This section outlines the macroeconomic driving force behind
+                    the workshop. While institutional capital is flowing rapidly into the ecosystem via Vision 2030, the
+                    critical 'angel layer' feeding pre-Series A startups requires massive capacity building. The data
+                    below contextualizes the urgency for our partners.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 interactive-card">
+                    <div class="text-4xl mb-2 text-teal-700 font-black tracking-tighter">$8.2B</div>
+                    <div class="text-sm font-semibold text-slate-500 uppercase tracking-wide">MENA Venture Capital
+                        (2025)</div>
+                    <p class="text-slate-600 mt-3 text-sm">The market has reached unprecedented liquidity, demanding
+                        more sophisticated early-stage capital allocators.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 interactive-card">
+                    <div class="text-4xl mb-2 text-teal-700 font-black tracking-tighter">641</div>
+                    <div class="text-sm font-semibold text-slate-500 uppercase tracking-wide">Deals Executed (2025)
+                    </div>
+                    <p class="text-slate-600 mt-3 text-sm">Volume is high, but the angel layer feeding these pipelines
+                        remains dangerously thin and fragmented.</p>
+                </div>
+                <div
+                    class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 interactive-card bg-amber-50 border-amber-200">
+                    <div class="text-2xl mb-2 text-amber-800 font-bold">The Capability Gap</div>
+                    <p class="text-amber-900 mt-2 text-sm leading-relaxed">To sustain growth, we must move beyond
+                        passive capital. We need angels equipped with <strong>Power Law fluency</strong>,
+                        <strong>Regional framing</strong> (Vision 2030, Shariah alignment), and strict <strong>Technical
+                            discipline</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="concepts" class="scroll-mt-24 bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4 border-l-4 border-teal-600 pl-4">Workshop Core
+                    Concepts</h2>
+                <p class="text-lg text-slate-600 max-w-3xl">This section previews the technical depth of the curriculum.
+                    We don't just teach theory; we teach the brutal realities of venture math. Below is an interactive
+                    visualization of the 'J-Curve' and an exploration of standard deal terms, giving sponsors a taste of
+                    the workshop's rigor.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">Portfolio Discipline & The J-Curve</h3>
+                    <p class="text-slate-600 mb-6">Attendees will learn why a 20-bet minimum is the floor, not the
+                        target. We honestly explore the "Living Dead" phase and why post-investment management requires
+                        understanding the lifecycle of early-stage cash flows.</p>
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                        <div class="flex items-center text-sm font-semibold text-slate-700 mb-2">
+                            <span class="text-xl mr-2 text-amber-500">►</span> Interactive Insight:
+                        </div>
+                        <p class="text-sm text-slate-500">The chart demonstrates the classic VC J-Curve. Initial
+                            investments yield negative returns early on (the dip), before the 'Power Law' winners
+                            eventually drive the portfolio to profitability in later years.</p>
+                    </div>
+                </div>
+                <div class="w-full bg-white p-2 rounded-xl shadow-inner border border-slate-100">
+                    <div class="chart-container">
+                        <canvas id="jCurveChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16">
+                <h3 class="text-xl font-bold text-slate-800 mb-6 text-center">Mastering "The Big Three" Deal Protections
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="terms-container">
+                </div>
+            </div>
+        </section>
+
+        <section id="curriculum" class="scroll-mt-24">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4 border-l-4 border-amber-500 pl-4">The 2.5-Hour Journey
+                </h2>
+                <p class="text-lg text-slate-600 max-w-3xl">This interactive agenda demonstrates that this is a
+                    <strong>working session</strong>, not a passive lecture. By clicking through the timeline,
+                    stakeholders can view the specific modules, including the two hands-on activities designed to anchor
+                    the learning experience.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="md:w-1/3">
+                    <div class="sticky top-32 space-y-2 border-l-2 border-slate-200 pl-4" id="timeline-nav">
+                    </div>
+                </div>
+                <div class="md:w-2/3 bg-white p-8 rounded-2xl shadow-lg border border-slate-100 min-h-[300px]"
+                    id="timeline-content">
+                </div>
+            </div>
+        </section>
+
+        <section id="audience" class="scroll-mt-24 bg-slate-900 text-white p-8 md:p-12 rounded-3xl shadow-xl">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold text-white mb-4">Who Should Attend?</h2>
+                <p class="text-lg text-slate-300 max-w-2xl mx-auto">This section clarifies the target personas for
+                    partners looking to invite their networks. The curriculum is designed to provide specific,
+                    actionable value to three distinct groups within the KSA and broader MENA ecosystem.</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4 mb-8" id="audience-tabs">
+            </div>
+
+            <div id="audience-content"
+                class="bg-slate-800 p-8 rounded-xl border border-slate-700 min-h-[150px] text-center fade-in">
+            </div>
+        </section>
+
+        <section id="action" class="scroll-mt-24 border-t-2 border-slate-100 pt-16 mb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-900 mb-6">Partner & Sponsor Next Steps</h2>
+                    <p class="text-slate-600 mb-6">We invite strategic partners to host this session for their networks,
+                        driving engagement and positioning your organization at the forefront of the KSA investment
+                        ecosystem.</p>
+
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-start">
+                            <span class="text-amber-500 text-xl mr-3">◼</span>
+                            <div>
+                                <strong class="text-slate-800 block">Registration & Logistics</strong>
+                                <span class="text-slate-600 text-sm">Attendees receive automated calendar invites.
+                                    Sessions are recorded (with consent) and distributed within 48 hours.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-amber-500 text-xl mr-3">◼</span>
+                            <div>
+                                <strong class="text-slate-800 block">Ecosystem Pathways</strong>
+                                <span class="text-slate-600 text-sm">The session seamlessly concludes with clear next
+                                    steps: Uhud Angels membership and the Angel Playbook Bootcamp.</span>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 mb-2">Coordination Contacts</h4>
+                        <div class="space-y-2 text-sm text-slate-700">
+                            <p><strong>Uhud Angels Lead:</strong> [CONTACT NAME/EMAIL]</p>
+                            <p><strong>Multiples:</strong> info@multiples.cc | m.wafeeq@multiples.cc</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-md border border-slate-100 flex flex-col justify-center">
+                    <div class="text-center mb-6">
+                        <div
+                            class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-100 mb-4 border border-slate-200">
+                            <span class="text-4xl">💼</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900">Facilitator Profile</h3>
+                        <div class="text-amber-600 font-semibold mb-4">Mohamed Wafeeq</div>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">Co-Founder and Director of Operations at
+                            Multiples. Mohamed is a syndicate lead and highly regarded advisor to founders across the
+                            MENA region.</p>
+                        <div class="inline-block bg-teal-50 text-teal-800 px-4 py-2 rounded-full text-xs font-bold">
+                            Supported 250+ emerging fund managers via VC Lab
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-950 text-slate-400 py-8 text-center text-sm">
+        <p>&copy; 2026 Uhud Angels & Multiples. Executive Stakeholder Brief.</p>
+    </footer>
+
+    <script>
+        const dealTerms = [
+            { title: "Valuation Cap", icon: "📈", desc: "The maximum effective valuation at which an investor's money converts into equity, protecting early risk-takers if the company's value explodes before the next priced round." },
+            { title: "Discount Rate", icon: "🏷️", desc: "A percentage reduction (usually 15-20%) on the share price of the next funding round, rewarding early investors for supplying capital before institutional pricing." },
+            { title: "Pro-Rata Rights", icon: "⚖️", desc: "The contractual right to maintain initial percentage ownership in subsequent financing rounds. Crucial for catching the 'winner' in a Power Law portfolio." }
+        ];
+
+        const agendaData = [
+            { time: "0:00 – 0:15", title: "Welcome & Power Law Mindset", type: "theory", desc: "Introduction to the Power Law and why understanding the mathematical reality of venture capital is the prerequisite to writing the first cheque." },
+            { time: "0:15 – 0:30", title: "Activity: 20-Bet Experiment", type: "activity", desc: "A hands-on thought experiment. Participants construct a hypothetical portfolio to internalize why a 20-bet minimum is the floor for success." },
+            { time: "0:30 – 0:40", title: "MENA Realities (25-26)", type: "context", desc: "Grounding the theory in current regional data, geopolitical layers (Vision 2030), and Shariah-aligned instrument considerations." },
+            { time: "0:40 – 1:00", title: "Thesis & Deal Flow", type: "theory", desc: "How to build a personal investment thesis and architect systems to source high-quality proprietary deal flow." },
+            { time: "1:00 – 1:20", title: "Screening & Founder Evaluation", type: "theory", desc: "Deep dive into the five-point pre-screening checklist and psychological frameworks for evaluating founding teams." },
+            { time: "1:20 – 1:40", title: "Activity: Scorecard Analysis", type: "activity", desc: "The Selection Moment. Attendees apply the screening scorecard to a real-shape MENA deal to practice the go/no-go decision." },
+            { time: "1:40 – 2:00", title: "Deal Terms & Valuations", type: "technical", desc: "Mastering the mechanics of the Big Three protections (Cap, Discount, Pro-Rata) and understanding regional valuation benchmarks." },
+            { time: "2:00 – 2:20", title: "Portfolio & The J-Curve", type: "theory", desc: "An honest look at post-investment reality: managing the J-Curve, identifying the 'Living Dead', and maintaining discipline." },
+            { time: "2:20 – 2:30", title: "Exits & Next Steps", type: "closing", desc: "Understanding regional exits (M&A, Secondary, IPO), Q&A, and onboarding pathways for Uhud Angels and the Bootcamp." }
+        ];
+
+        const audienceData = {
+            "Aspiring Angels": { icon: "💎", text: "High-net-worth individuals and traditional asset investors seeking a structured, de-risked entry point into the early-stage venture capital space." },
+            "Ecosystem Builders": { icon: "🏛️", text: "University staff, incubator managers, and students focused on understanding the mechanics of innovation funding to better support their communities." },
+            "Founders": { icon: "🚀", text: "Entrepreneurial leaders who want to reverse-engineer the fundraising process by deeply understanding the investor’s 'side of the table' and selection metrics." }
+        };
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function initDealTerms() {
+            const container = document.getElementById('terms-container');
+            dealTerms.forEach((term, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200 rounded-xl p-6 text-center cursor-pointer hover:bg-slate-50 transition shadow-sm hover:shadow-md";
+                card.innerHTML = `
+                    <div class="text-4xl mb-4">${term.icon}</div>
+                    <h4 class="font-bold text-slate-800 text-lg mb-2">${term.title}</h4>
+                    <p class="text-sm text-slate-500 hidden" id="term-desc-${index}">${term.desc}</p>
+                    <div class="text-xs font-semibold text-amber-600 mt-4 uppercase tracking-wider" id="term-btn-${index}">Click to Reveal</div>
+                `;
+                card.onclick = () => {
+                    const desc = document.getElementById(`term-desc-${index}`);
+                    const btn = document.getElementById(`term-btn-${index}`);
+                    if (desc.classList.contains('hidden')) {
+                        desc.classList.remove('hidden');
+                        desc.classList.add('fade-in');
+                        btn.classList.add('hidden');
+                    }
+                };
+                container.appendChild(card);
+            });
+        }
+
+        function renderAgenda(index) {
+            const nav = document.getElementById('timeline-nav');
+            const content = document.getElementById('timeline-content');
+
+            nav.innerHTML = '';
+            agendaData.forEach((item, i) => {
+                const isActivity = item.type === 'activity';
+                const div = document.createElement('div');
+                div.className = `timeline-node p-3 cursor-pointer rounded-r-lg border-l-4 -ml-[2px] ${i === index ? 'active' : 'bg-transparent text-slate-600 border-transparent hover:bg-slate-100'} ${isActivity && i !== index ? 'font-semibold text-amber-700' : ''}`;
+                div.innerHTML = `<div class="text-xs font-mono opacity-80">${item.time}</div><div class="font-medium">${item.title}</div>`;
+                div.onclick = () => renderAgenda(i);
+                nav.appendChild(div);
+            });
+
+            const data = agendaData[index];
+            const badgeColor = data.type === 'activity' ? 'bg-amber-100 text-amber-800 border-amber-200' :
+                data.type === 'technical' ? 'bg-teal-100 text-teal-800 border-teal-200' : 'bg-slate-100 text-slate-800 border-slate-200';
+
+            content.innerHTML = `
+                <div class="fade-in h-full flex flex-col justify-center">
+                    <div class="flex items-center mb-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold border uppercase tracking-wider ${badgeColor}">
+                            ${data.type === 'activity' ? 'Hands-on Activity' : data.type.toUpperCase()}
+                        </span>
+                        <span class="ml-4 font-mono text-sm text-slate-400">${data.time}</span>
+                    </div>
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-4">${data.title}</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed border-l-4 border-slate-200 pl-4">${data.desc}</p>
+                </div>
+            `;
+        }
+
+        function renderAudience(key) {
+            const tabs = document.getElementById('audience-tabs');
+            const content = document.getElementById('audience-content');
+
+            tabs.innerHTML = '';
+            Object.keys(audienceData).forEach(k => {
+                const btn = document.createElement('button');
+                btn.className = `px-6 py-3 rounded-full text-sm font-bold transition ${k === key ? 'bg-amber-500 text-white shadow-lg' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+                btn.innerText = k;
+                btn.onclick = () => renderAudience(k);
+                tabs.appendChild(btn);
+            });
+
+            const data = audienceData[key];
+            content.innerHTML = `
+                <div class="fade-in flex flex-col items-center justify-center h-full">
+                    <div class="text-5xl mb-4">${data.icon}</div>
+                    <h4 class="text-2xl font-bold text-white mb-4">${key}</h4>
+                    <p class="text-slate-300 max-w-xl text-lg leading-relaxed">${data.text}</p>
+                </div>
+            `;
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('jCurveChart').getContext('2d');
+
+            const labels = ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5', 'Year 6', 'Year 7'];
+            const dataPoints = [0, -20, -35, -10, 40, 120, 250];
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Portfolio Value Over Time',
+                        data: dataPoints,
+                        borderColor: '#0f172a',
+                        backgroundColor: 'rgba(15, 23, 42, 0.05)',
+                        borderWidth: 4,
+                        pointBackgroundColor: '#d97706',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleFont: { size: 14, family: 'Inter' },
+                            bodyFont: { size: 13, family: 'Inter' },
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function (context) {
+                                    let val = context.parsed.y;
+                                    if (val < 0) return 'Valley of Death (Capital Calls/Failures)';
+                                    if (val < 50) return 'Recovery Phase (Early Winners Emerging)';
+                                    return 'Power Law Returns (Exits Generated)';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: true,
+                            title: { display: true, text: 'Net Returns / Cash Flow', font: { family: 'Inter', weight: 'bold' } },
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            border: { dash: [4, 4] }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    },
+                    interaction: { mode: 'index', intersect: false }
+                }
+            });
+        }
+
+        window.onload = () => {
+            initDealTerms();
+            renderAgenda(0);
+            renderAudience('Aspiring Angels');
+            initChart();
+        };
+    </script>
+</body>
+
+</html>
